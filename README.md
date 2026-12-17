@@ -2,6 +2,8 @@
 
 Panel de administración para gestión de propiedades inmobiliarias de RQB 593.
 
+![Pantalla de acceso del panel](docs/login.png)
+
 ## 🚀 Características
 
 - Gestión de propiedades inmobiliarias
