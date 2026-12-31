@@ -1,153 +1,74 @@
-# RQB 593 - Admin
+# RQB 593: panel de administración
 
-Panel de administración para gestión de propiedades inmobiliarias de RQB 593.
+![Portada del panel de RQB-593 con la lista de propiedades](docs/portada.webp)
 
-## 🚀 Características
+Panel privado desde el que el agente de RQB 593 publica y edita las propiedades que se ven en el [sitio público](https://github.com/marco-zambrano/RQB-Inmobiliaria).
 
-- Gestión de propiedades inmobiliarias
-- Subida de imágenes y videos a Supabase Storage
-- Autenticación con Supabase Auth
-- Interfaz moderna con Tailwind CSS y Radix UI
-- Dashboard con analytics y métricas
+**En línea:** [rqb-593-admin.vercel.app](https://rqb-593-admin.vercel.app) (requiere cuenta)
 
-## 🛠️ Stack Tecnológico
+## Qué hace
 
-- **Frontend**: Next.js 16.1.6, React 19.2.4
-- **Estilos**: Tailwind CSS 4.2.0, Radix UI
-- **Base de Datos**: Supabase (PostgreSQL)
-- **Storage**: Supabase Storage
-- **Autenticación**: Supabase Auth
-- **Maps**: Google Maps iframe tag
-- **Formularios**: React Hook Form, Zod
-- **Gráficos**: Recharts
-- **TypeScript**: 5.7.3
+- Acceso con Supabase Auth.
+- Alta, edición y borrado de propiedades, con búsqueda y filtros en la lista.
+- Subida de fotos (JPG, PNG, WebP, AVIF) y videos (MP4, WebM, OGG, MOV) a Supabase Storage.
+- Vista previa del mapa a partir de un enlace de Google Maps: una ruta del servidor lo convierte en el mapa incrustado.
+- Al borrar una propiedad se borran también sus archivos.
 
-## 📋 Prerrequisitos
+## Stack
 
-- Node.js 18+ 
-- pnpm (recomendado) o npm
-- Cuenta de Supabase
+| Capa | Tecnología |
+| --- | --- |
+| Framework | Next.js 16 (App Router) y React 19 |
+| Lenguaje | TypeScript |
+| Estilos | Tailwind CSS 4 y componentes Radix UI |
+| Formularios | React Hook Form y Zod |
+| Datos, archivos y acceso | Supabase: PostgreSQL, Storage y Auth |
 
-## 🚀 Instalación
+## Ejecutar en local
 
-1. Clonar el repositorio
+Requiere [Bun](https://bun.sh), Node.js 20.9 o superior y un proyecto de Supabase.
+
 ```bash
-git clone <repository-url>
-cd rqb-admin
+git clone https://github.com/marco-zambrano/RQB-Inmobiliaria-Admin.git
+cd RQB-Inmobiliaria-Admin
+cp .env.example .env.local   # completa las dos variables de Supabase
+bun install
+bun run dev                  # http://localhost:3000
 ```
 
-2. Instalar dependencias
+Para producción:
+
 ```bash
-pnpm install
-# o
-npm install
+bun run build
+bun run start
 ```
 
-3. Configurar variables de entorno
-```bash
-cp .env.example .env.local
-```
+| Variable | Uso |
+| --- | --- |
+| `NEXT_PUBLIC_SUPABASE_URL` | URL del proyecto de Supabase |
+| `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Clave pública (`anon`) |
 
-4. Configurar las siguientes variables en `.env.local`:
-```env
-NEXT_PUBLIC_SUPABASE_URL=tu_url_de_supabase
-NEXT_PUBLIC_SUPABASE_ANON_KEY=tu_key_anon_de_supabase
-```
+### Configurar Supabase
 
-## 🏃‍♂️ Ejecución
+1. Crea las tablas `properties`, `property_images` y `property_videos`. Las dos últimas se relacionan con la primera por `property_id`.
+2. Crea un bucket de Storage llamado `rqb-bucket`. Puede ser privado: los archivos se sirven con enlaces firmados que duran un año.
+3. Activa Row Level Security y permite escribir solo a usuarios con sesión.
+4. Crea en Auth la cuenta del administrador.
 
-### Desarrollo
-```bash
-pnpm dev
-# o
-npm run dev
-```
-Visita [http://localhost:3000](http://localhost:3000)
-
-### Build para producción
-```bash
-pnpm build
-# o
-npm run build
-```
-
-### Iniciar servidor de producción
-```bash
-pnpm start
-# o
-npm run start
-```
-
-## 📁 Estructura del Proyecto
+## Estructura
 
 ```
-rqb-admin/
-├── app/                    # App Router de Next.js
-│   ├── api/               # Rutas API
-│   ├── login/             # Página de login
-│   ├── globals.css        # Estilos globales
-│   ├── layout.tsx         # Layout principal
-│   └── page.tsx           # Dashboard
-├── components/            # Componentes UI
-├── hooks/                 # Custom hooks
-├── lib/                   # Utilidades y configuración
-│   └── supabaseClient.ts  # Cliente de Supabase
-├── public/               # Archivos estáticos
-└── styles/               # Estilos adicionales
+app/
+├── api/maps-embed/   convierte un enlace de Google Maps en mapa incrustado
+├── login/            inicio de sesión
+└── page.tsx          gestión de propiedades
+components/           tabla, filtros, formulario, diálogos y protección de acceso
+components/ui/        componentes base sobre Radix UI
+hooks/                carga, acciones y filtros de propiedades
+lib/                  cliente de Supabase, subida de archivos y tipos
 ```
 
-## 🔧 Configuración de Supabase
+## Si algo falla
 
-1. Crear un nuevo proyecto en Supabase
-2. Configurar las siguientes tablas:
-   - `properties` - Propiedades inmobiliarias
-   - `property_videos` - Videos de propiedades
-3. Crear bucket de storage llamado `rqb-bucket`
-4. Configurar políticas de acceso (RLS) según sea necesario
-
-## 📸 Gestión de Archivos
-
-- **Imágenes**: Se suben a Supabase Storage con URLs firmadas (1 año de expiración)
-- **Videos**: Proceso similar a las imágenes con almacenamiento en el mismo bucket
-- **Formatos soportados**: JPG, PNG, WebP para imágenes; MP4 para videos
-
-## 🔐 Seguridad
-
-- URLs firmadas con expiración de 1 año
-- Variables de entorno correctamente configuradas
-- Autenticación mediante Supabase Auth
-- Políticas de seguridad en base de datos (RLS)
-
-## 🚀 Despliegue
-
-### Vercel (Recomendado)
-1. Conectar repositorio a Vercel
-2. Configurar variables de entorno en Vercel
-3. Desplegar automáticamente
-
-### Otros proveedores
-1. Build del proyecto: `npm run build`
-2. Subir archivos generados en `.next`
-3. Configurar servidor Node.js con `npm start`
-
-## 🐛 Troubleshooting
-
-### Build errors
-- Verificar que las variables de entorno estén configuradas
-- Asegurarse de que Supabase esté accesible
-
-### Problemas con imágenes
-- Verificar configuración del bucket en Supabase
-- Revisar políticas de acceso (RLS)
-
-### Problemas de conexión
-- Verificar URL y clave de Supabase
-- Revisar configuración de red
-
-## 📝 Licencia
-
-Proyecto privado para RQB 593
-
-## 🤝 Contribución
-
-Contactar con el equipo de desarrollo de RQB 593 para contribuciones.
+- **Las fotos no cargan o no se suben:** revisa que exista el bucket `rqb-bucket`, sus políticas de acceso y que el enlace firmado no haya vencido.
+- **No conecta con Supabase:** revisa las dos variables de `.env.local` y reinicia el servidor.
